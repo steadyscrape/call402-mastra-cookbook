@@ -1,0 +1,25 @@
+{
+  "name": "call402-mastra-cookbook",
+  "version": "1.0.0",
+  "description": "Mastra cookbook: a budgeted research agent that hires Call402 pay-per-call data tools over MCP",
+  "scripts": {
+    "start": "tsx src/research-agent.ts",
+    "typecheck": "tsc -p ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@mastra/core": "^1.87.0",
+    "@mastra/mcp": "^2.12.0",
+    "ai": "^7.1.1",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

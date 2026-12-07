@@ -1,7 +1,7 @@
 /**
  * Call402 + Mastra: a small research agent that hires 3 Call402 tools on one company through MCP.
  *
- * Tools hired (list prices from https://steadyscrape.dev/prices.json, one pass ~ $0.045):
+ * Tools hired (list prices from https://steadyscrape.dev/prices.json, one pass $0.035):
  *   company_profile $0.01, hiring_summary $0.02, website_clean_text $0.005
  * The tools come from the hosted Call402 MCP server (https://api.call402.dev/mcp) through Mastra's
  * MCPClient (@mastra/mcp). A Mastra Agent picks and calls them; the script enforces the budget with a

@@ -71,6 +71,12 @@ With `--budget 0.02` on basecamp.com, the cap stops the second call:
 - website_clean_text: ok  charged=true  receipt=rcpt_6eea97d9ac1ff9265a77b974  amount=0.005000  signature_valid=true
 ```
 
+Each line prints the gateway outcome from the signed receipt, so an empty result shows as `empty  charged=false`, not `ok`. For example, a page that needs JavaScript:
+
+```text
+- website_clean_text: empty  charged=false  receipt=rcpt_...  amount=0.000000  signature_valid=true
+```
+
 Empty, invalid, failed and timed-out calls are never charged.
 
 ## More Call402 tools

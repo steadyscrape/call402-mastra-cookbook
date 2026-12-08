@@ -29,6 +29,7 @@ interface SignedReceipt {
 interface CallRecord {
   tool: ToolName | string;
   charged: boolean;
+  outcome: string;
   receipt?: SignedReceipt;
   signatureValid: boolean | null;
   replayed: boolean;
@@ -36,7 +37,7 @@ interface CallRecord {
 }
 
 /** Signed receipts captured from MCP tools/call responses (they travel in result._meta). */
-const captured: { tool: string; receipt?: SignedReceipt; charged: boolean; replayed: boolean; error?: string }[] = [];
+const captured: { tool: string; receipt?: SignedReceipt; charged: boolean; replayed: boolean; outcome: string; error?: string }[] = [];
 
 function parseJsonRpcBodies(text: string): any[] {
   const out: any[] = [];
@@ -68,7 +69,10 @@ const capturingFetch: typeof fetch = async (input, init) => {
       const meta = result._meta ?? {};
       const sc = result.structuredContent ?? {};
       const charged = Boolean(meta['gateway/charged'] ?? sc.charged);
+      // The gateway outcome ("ok", "empty", ...): from the signed receipt when there is one, else the response code.
+      const outcome = String(meta['gateway/receipt']?.receipt?.outcome ?? sc.code ?? (result.isError ? 'error' : 'unknown'));
       captured.push({
+        outcome,
         tool: calledTool,
         receipt: meta['gateway/receipt'],
         charged,
@@ -220,9 +224,10 @@ async function main() {
         const amount = cap?.receipt ? Number(cap.receipt.receipt.amount_usdc) : charged ? prices[name] ?? 0 : 0;
         spent += charged ? amount : 0;
         const valid = cap?.receipt ? await verifyReceipt(cap.receipt) : null;
-        records.push({ tool: name, charged, receipt: cap?.receipt, signatureValid: valid, replayed: Boolean(cap?.replayed) });
+        const outcome = cap?.outcome ?? 'unknown';
+        records.push({ tool: name, charged, outcome, receipt: cap?.receipt, signatureValid: valid, replayed: Boolean(cap?.replayed) });
         console.log(
-          `- ${name}: ok  charged=${charged}${cap?.replayed ? ' (idempotent replay)' : ''}  receipt=${cap?.receipt?.receipt.receipt_id ?? 'none'}  ` +
+          `- ${name}: ${outcome}  charged=${charged}${cap?.replayed ? ' (idempotent replay)' : ''}  receipt=${cap?.receipt?.receipt.receipt_id ?? 'none'}  ` +
             `amount=${cap?.receipt?.receipt.amount_usdc ?? '0'}  signature_valid=${valid}`,
         );
         console.log(`  running spend $${spent.toFixed(3)} of $${budget.toFixed(3)} (prices.json: ${name} $${(prices[name] ?? 0).toFixed(3)})`);
@@ -236,7 +241,7 @@ async function main() {
 
   console.log('\n== Signed receipts ==');
   for (const r of records) {
-    console.log(`${r.tool}: ${r.receipt?.receipt.receipt_id ?? 'none'}  amount=${r.receipt?.receipt.amount_usdc ?? '0'}  signature_valid=${r.signatureValid}`);
+    console.log(`${r.tool}: ${r.outcome}  ${r.receipt?.receipt.receipt_id ?? 'none'}  amount=${r.receipt?.receipt.amount_usdc ?? '0'}  signature_valid=${r.signatureValid}`);
   }
   if (missing.length) console.log(`Not called: ${missing.join(', ')}`);
   const llm = (result as any).usage ?? (result as any).totalUsage;

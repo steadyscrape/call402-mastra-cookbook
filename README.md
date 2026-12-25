@@ -81,7 +81,7 @@ Empty, invalid, failed and timed-out calls are never charged.
 
 ## More Call402 tools
 
-The hosted MCP server lists 38 tools (32 pay-per-call data tools, 5 watch tools and 1 free starter-credit tool). Change the `?tools=` filter and `PLAN` in `src/research-agent.ts` to hire others. See the [call402-mcp](https://github.com/steadyscrape/call402-mcp) repo for the full list and client setup, and its [examples](https://github.com/steadyscrape/call402-mcp/tree/main/examples) for the same research pass in LangChain, LlamaIndex and CrewAI.
+The hosted MCP server lists 59 tools + 3 plans (the 3 subscription plans are listed separately and are not counted as tools). The catalogue includes `facebook_ads_library`. Change the `?tools=` filter and `PLAN` in `src/research-agent.ts` to hire others. See the [call402-mcp](https://github.com/steadyscrape/call402-mcp) repo for the full list and client setup, and its [examples](https://github.com/steadyscrape/call402-mcp/tree/main/examples) for the same research pass in LangChain, LlamaIndex and CrewAI.
 
 ## License
 
